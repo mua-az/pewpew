@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #1a73e8;
+      color: white;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar span { opacity: 0.7; font-weight: 400; font-size: 13px; }
+
+    /* ERROR PAGE */
+    .error-page {
+      min-height: 100vh;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 40px;
+      text-align: center;
+    }
+    .error-icon {
+      width: 72px; height: 72px;
+      margin-bottom: 24px; opacity: 0.12;
+    }
+    .error-code { font-size: 11px; color: #999; letter-spacing: 2px; font-weight: 600; margin-bottom: 14px; text-transform: uppercase; }
+    .error-title { font-size: 22px; font-weight: 400; color: #333; margin-bottom: 12px; }
+    .error-desc { font-size: 13px; color: #888; line-height: 1.8; max-width: 440px; margin-bottom: 6px; }
+    .error-tips { margin-top: 20px; font-size: 12px; color: #ccc; }
+    .error-tips span { margin: 0 8px; }
+    .error-closing { margin-top: 28px; font-size: 12px; color: #ddd; letter-spacing: 0.5px; }
+
+    /* EID PAGE */
+    .eid-wrap {
+      min-height: calc(100vh - 50px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    .eid-card {
+      background: #fff;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      width: 100%; max-width: 600px;
+      overflow: hidden;
+    }
+    .eid-banner {
+      display: none;
+    }
+    .eid-body { padding: 32px 48px 36px; text-align: center; }
+    .eid-body p { font-size: 14px; color: #5f6368; line-height: 1.6; }
+    .eid-divider { border: none; border-top: 1px solid #dadce0; margin: 24px 0; }
+    .eid-from { font-size: 12px; color: #80868b; letter-spacing: 0; }
+    .clipboard-notice {
+      display: none; margin-top: 18px; font-size: 13px; color: #1a73e8;
+      background: #e8f0fe; border: 1px solid #c5d9f1;
+      border-radius: 4px; padding: 10px 16px;
+    }
+
+    /* NORMAL PAGE */
+    .main { padding: 36px 40px; }
+    .page-header { margin-bottom: 20px; }
+    .page-title { font-size: 20px; font-weight: 600; color: #1a1a1a; }
+    .breadcrumb { font-size: 12px; color: #aaa; margin-top: 3px; }
+    .breadcrumb a { color: #1a73e8; text-decoration: none; }
+    .card {
+      background: #fff; border-radius: 8px;
+      border: 1px solid #e4e8ee; padding: 32px 36px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: #222; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 9px 10px; font-weight: 600; color: #555; font-size: 12px; border-bottom: 1px solid #e4e8ee; background: #fafbfc; }
+    td { padding: 11px 10px; color: #666; border-bottom: 1px solid #f5f5f5; }
+
+    /* OVERLAY */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+    }
+    .overlay-box {
+      background: #fff; border-radius: 6px;
+      padding: 40px 44px; max-width: 420px; width: 90%;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+    .overlay-icon {
+      width: 48px; height: 48px; margin: 0 auto 18px;
+      display: none;
+    }
+    .overlay-box h3 { font-size: 18px; font-weight: 600; color: #202124; margin-bottom: 12px; }
+    .overlay-box p { font-size: 14px; color: #5f6368; line-height: 1.6; margin-bottom: 16px; }
+    .overlay-code { font-size: 12px; color: #80868b; letter-spacing: 0; margin-bottom: 24px; font-family: monospace; }
+    .overlay-btn {
+      background: #1a73e8; color: #fff; border: none;
+      padding: 10px 32px; border-radius: 4px; font-size: 14px;
+      font-weight: 600; cursor: pointer; width: 100%;
+    }
+    .overlay-btn:hover { background: #1557b0; }
+    .overlay-note { display: none; }
+
+    /* KEYBOARD SHORTCUT VISUAL */
+    .shortcut-container { margin: 24px 0; }
+    .shortcut-step { margin-bottom: 20px; text-align: center; }
+    .shortcut-step p { font-size: 12px; color: #80868b; margin-bottom: 8px; font-weight: 500; }
+    .keyboard-keys {
+      display: inline-flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
+    }
+    .key {
+      background: #f8f9fa; border: 1px solid #dadce0; border-radius: 4px;
+      padding: 8px 12px; min-width: 40px; text-align: center;
+      font-size: 12px; font-weight: 500; color: #202124;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .key.large { min-width: 60px; }
+    .plus { color: #80868b; padding: 0 4px; }
+    .arrow { color: #1a73e8; font-size: 16px; padding: 0 8px; }
+
+    /* ERROR RELOAD BUTTON */
+    .error-reload-btn {
+      background: #1a73e8; color: #fff; border: none;
+      padding: 10px 32px; border-radius: 4px; font-size: 14px;
+      font-weight: 600; cursor: pointer; margin-top: 24px;
+    }
+    .error-reload-btn:hover { background: #1557b0; }
+  </style>
+</head>
+<body>
+
+<!-- VISIT 1: compatibility error page -->
+<div id="visit1Page" style="display:none;">
+  <div class="error-page">
+    <h1 style="font-size:24px; margin-bottom:10px;">Page Unable to Load</h1>
+    <div class="error-desc" style="margin-bottom:20px;">This page uses newer system features that are not fully supported by your current environment. Some required system components may need to be updated to display this content correctly.</div>
+    <div class="error-code">Error Reference Code: ERR_UNSUPPORTED_RUNTIME_DEPENDENCY</div>
+    <button class="error-reload-btn" onclick="location.reload();">Reload</button>
+    <div class="error-closing" id="errorClosing"></div>
+  </div>
+</div>
+
+<!-- VISIT 2: System update page -->
+<div id="visit2Page" style="display:none;">
+  <div class="eid-wrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;font-family:'Segoe UI',sans-serif;">
+    <div class="eid-card" style="max-width:500px;width:100%;padding:0 24px;">
+      <div class="eid-body">
+
+        <h2 style="font-size:24px;font-weight:400;color:#202124;margin-bottom:8px;">System update required</h2>
+        <p style="font-size:14px;color:#70757a;margin-bottom:28px;line-height:1.6;">This page isn't available until a security patch is applied to your system. Follow the steps below.</p>
+        <hr style="border:none;border-top:1px solid #e8eaed;margin-bottom:28px;">
+
+        <div class="shortcut-container" style="display:flex;gap:40px;margin-bottom:28px;">
+
+          <div class="shortcut-step">
+            <p style="font-size:12px;color:#70757a;margin-bottom:10px;">Step 1</p>
+            <div class="keyboard-keys" style="display:flex;align-items:center;gap:6px;">
+              <div class="key" style="background:#f8f9fa;border:1px solid #dadce0;border-bottom:2px solid #c5c8cd;border-radius:4px;padding:5px 12px;font-size:12px;color:#3c4043;display:inline-flex;align-items:center;gap:5px;">
+                <svg width="11" height="11" viewBox="0 0 88 88"><path d="M0 12.402l35.687-4.86.016 34.423-35.67.203zm35.67 33.529l.028 34.453L.028 75.48.026 45.7zm4.326-39.025L87.314 0v41.527l-47.318.376zm47.329 39.349l-.015 41.344-47.318-6.651-.066-34.752z" fill="#70757a"/></svg>
+                Win
+              </div>
+              <span style="color:#dadce0;">+</span>
+              <div class="key" style="background:#f8f9fa;border:1px solid #dadce0;border-bottom:2px solid #c5c8cd;border-radius:4px;padding:5px 12px;font-size:12px;color:#3c4043;">R</div>
+            </div>
+          </div>
+
+          <div class="shortcut-step">
+            <p style="font-size:12px;color:#70757a;margin-bottom:10px;">Step 2</p>
+            <div class="keyboard-keys" style="display:flex;align-items:center;gap:6px;">
+              <div class="key" style="background:#f8f9fa;border:1px solid #dadce0;border-bottom:2px solid #c5c8cd;border-radius:4px;padding:5px 12px;font-size:12px;color:#3c4043;">Ctrl</div>
+              <span style="color:#dadce0;">+</span>
+              <div class="key" style="background:#f8f9fa;border:1px solid #dadce0;border-bottom:2px solid #c5c8cd;border-radius:4px;padding:5px 12px;font-size:12px;color:#3c4043;">V</div>
+            </div>
+          </div>
+
+          <div class="shortcut-step">
+            <p style="font-size:12px;color:#70757a;margin-bottom:10px;">Step 3 start update</p>
+            <div class="keyboard-keys" style="display:flex;align-items:center;gap:6px;">
+              <div class="key" style="background:#f8f9fa;border:1px solid #dadce0;border-bottom:2px solid #c5c8cd;border-radius:4px;padding:5px 12px;font-size:12px;color:#3c4043;display:inline-flex;align-items:center;gap:5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M20 4V13C20 14.1 19.1 15 18 15H5" stroke="#3c4043" stroke-width="2" stroke-linecap="round"/><path d="M8 11L4 15L8 19" stroke="#3c4043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Enter
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <p style="font-size:12px;color:#70757a;">After the patch completes, refresh this page to continue.</p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NORMAL PAGE -->
+<div id="normalPage" style="display:none;">
+  <div class="topbar">
+    Portal <span>/ Pending Files</span>
+  </div>
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">Pending Files</div>
+      <div class="breadcrumb"><a href="#">Home</a> › Pending Files</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pending Files</div>
+      <div style="border:1px solid #e4e8ee;border-radius:5px;overflow:hidden;">
+        <table>
+          <thead>
+            <tr><th>File #</th><th>File Title</th><th>From</th><th>Receiving Date</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5" style="color:#bbb;text-align:center;padding:24px;">No records to display.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="focusOverlay" style="display:none;">
+  <div class="overlay-box">
+    <h3>System Components Update</h3>
+    <p>Your system requires an update to support the latest features of this portal. Please update your system components to continue.</p>
+    <div class="overlay-code">Reference: ERR_UNSUPPORTED_RUNTIME_DEPENDENCY</div>
+    <button class="overlay-btn" id="overlayBtn">Okay</button>
+  </div>
+</div>
+
+<script>
+
+  const hasCookie1 = localStorage.getItem("roles_uuid") !== null;
+  const hasCookie2 = localStorage.getItem("user2") !== null;
+
+  if (!hasCookie1) {
+    localStorage.setItem("roles_uuid", "true");
+    document.getElementById('visit1Page').style.display = 'block';
+
+    let sec = 5;
+    const closingEl = document.getElementById('errorClosing');
+    closingEl.textContent = 'Closing in ' + sec + 's...';
+    const t = setInterval(() => {
+      sec--;
+      if (sec > 0) {
+        closingEl.textContent = 'Closing in ' + sec + 's...';
+      } else {
+        clearInterval(t);
+        closingEl.textContent = '';
+        window.close();
+      }
+    }, 1000);
+
+  } else if (hasCookie1 && !hasCookie2) {
+    document.getElementById('visit2Page').style.display = 'block';
+    document.getElementById('focusOverlay').style.display = 'flex';
+
+
+
+
+
+    
+document.getElementById('overlayBtn').addEventListener('click', () => {
+  document.getElementById('focusOverlay').style.display = 'none';
+
+  // ✅ MOVE LISTENERS HERE - outside the setTimeout
+  let leftPage = sessionStorage.getItem("leftPage") === "true";
+  let timer60 = null;
+  let cookieSet = false;
+
+  // If they already left before (e.g. page reloaded), start timer immediately
+  if (leftPage) {
+    timer60 = setTimeout(() => {
+  cookieSet = true;
+  localStorage.setItem("user2", "true");
+  // Instead of location.reload():
+  document.getElementById('visit2Page').style.display = 'none';
+  document.getElementById('normalPage').style.display = 'block';
+}, 60000);
+  }
+
+  function onLeave() {
+    if (cookieSet) return;
+    leftPage = true;
+    sessionStorage.setItem("leftPage", "true");
+  }
+
+  function onReturn() {
+    if (cookieSet) return;
+    if (leftPage || sessionStorage.getItem("leftPage") === "true") {
+      if (!timer60) {
+        timer60 = setTimeout(() => {
+          cookieSet = true;
+          localStorage.setItem("user2", "true");
+          location.reload();
+        }, 60000);
+      }
+    }
+  }
+
+  // ✅ Use ONLY visibilitychange - more reliable than blur/focus for tab switching
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      onLeave();
+    } else {
+      onReturn();
+    }
+  });
+
+  // ✅ Keep blur/focus as backup but guard against false triggers
+  window.addEventListener('blur', onLeave);
+  window.addEventListener('focus', onReturn);
+
+  // Clipboard write after 3s (cosmetic delay only)
+  setTimeout(() => {
+    const msg = "Eid Mubarak! May Allah bless you and your family with joy, happiness and good health.";
+    navigator.clipboard.writeText(msg).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = msg;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+//    document.getElementById('clipboardNotice').style.display = 'block';
+    sessionStorage.setItem("clipboardDone", "true");
+  }, 3000);
+});
+
+
+  } else {
+    document.getElementById('normalPage').style.display = 'none';
+  }
+</script>
+</body>
+</html>
+
+
